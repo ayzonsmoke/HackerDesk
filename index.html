@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>HackerDesk • Ghost Signal</title>
+    <link rel="stylesheet" href="style.css" />
+    <link rel="icon" href="ghost.svg" />
+  </head>
+  <body>
+    <div id="wall"></div>
+    <div id="stars"></div>
+    <header>
+      <button id="brand" data-menu="apps">HackerDesk</button
+      ><button class="menu" data-menu="apps">Applications</button
+      ><button class="menu" data-menu="system">System</button>
+      <div class="space"></div>
+      <button id="level" data-open="Profile"></button
+      ><button id="audio" title="Toggle sound"></button
+      ><button id="signal" title="System status" data-menu="system"></button
+      ><button id="clock" data-menu="date"></button>
+    </header>
+    <main>
+      <nav id="shortcuts" aria-label="Desktop"></nav>
+      <aside id="message"></aside>
+      <div id="windows"></div>
+    </main>
+    <footer id="dock" aria-label="Dock"></footer>
+    <div id="popup" hidden></div>
+    <div id="toast" role="status" hidden></div>
+    <script src="art.js"></script>
+    <script src="desktop.js"></script>
+    <script src="arcade.js"></script>
+    <script src="apps.js"></script>
+    <script>
+      boot();
+    </script>
+  </body>
+</html>
