@@ -1127,3 +1127,305 @@ button:disabled {
     gap: 7px;
   }
 }
+
+/* Interactive evidence desk */
+#wMissions {
+  width: 590px;
+  height: min(750px, 98%);
+  top: 1%;
+}
+#wMissions .body {
+  padding: 20px 24px;
+}
+#wMissions .casehead {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.casehead small {
+  text-transform: uppercase;
+}
+.casehead b {
+  color: var(--mint);
+  font-size: 13px;
+  white-space: nowrap;
+}
+#wMissions .route {
+  margin: 0 0 15px;
+}
+#wMissions .brief {
+  color: #dfddf4;
+  line-height: 1.65;
+  margin: 8px 0 16px;
+}
+.brief b,
+.casebook b,
+.interview p,
+.sequence {
+  color: var(--mint);
+}
+#wMissions details {
+  padding: 9px 12px;
+  background: #1c1b34;
+}
+#wMissions .evidence pre {
+  margin-bottom: 0;
+  font-size: 13px;
+}
+#wMissions .instrument {
+  margin-top: 14px;
+  background:
+    linear-gradient(90deg, #48416624 1px, transparent 1px),
+    linear-gradient(#48416624 1px, transparent 1px), #0c0c22;
+  background-size: 16px 16px;
+  border: 1px solid #4d466b;
+  border-radius: 10px;
+  padding: 15px;
+}
+.instrument small {
+  display: block;
+  letter-spacing: 0.5px;
+  margin-bottom: 12px;
+  text-transform: uppercase;
+}
+#wMissions .pick,
+.clockwork {
+  display: flex;
+  gap: 7px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+#wMissions .pick button,
+.clockwork button {
+  flex: 1 0 auto;
+  min-height: 41px;
+  padding: 6px 10px;
+}
+#wMissions .instrument [aria-pressed="true"] {
+  background: #193740;
+  color: var(--mint);
+  border-color: var(--mint);
+  box-shadow: 0 0 12px #5cffe918;
+}
+.instrument output {
+  color: var(--mint);
+  font-size: 18px;
+  font-weight: bold;
+}
+.instrument .sequence:not(:empty) {
+  margin-top: 10px;
+}
+.instrument .lamps {
+  display: block;
+  font-size: 22px;
+  letter-spacing: 4px;
+  margin-bottom: 10px;
+}
+.instrument meter {
+  width: 60%;
+  margin-right: 10px;
+  accent-color: var(--mint);
+}
+.instrument meter ~ .pick {
+  margin-top: 12px;
+}
+.passage {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  max-width: 290px;
+  gap: 4px;
+  margin: auto;
+}
+#wMissions .passage button {
+  height: 39px;
+  padding: 0;
+  touch-action: manipulation;
+}
+#wMissions .passage button:disabled {
+  color: #393554;
+  background: #191931;
+  border: none;
+}
+.tuner {
+  background: repeating-linear-gradient(
+      90deg,
+      #9b8ecc 0 1px,
+      transparent 1px 5%
+    )
+    0 32px / 100% 12px no-repeat;
+}
+#wMissions .tuner input {
+  width: 100%;
+  accent-color: var(--mint);
+  margin: 16px 0 0;
+  padding: 0;
+  cursor: pointer;
+}
+#wMissions .notice {
+  white-space: pre-wrap;
+}
+#wMissions .clockwork output {
+  padding: 0 8px;
+}
+#wMissions form input {
+  width: 100%;
+  min-width: 0;
+}
+#wMissions form button {
+  white-space: nowrap;
+}
+@media (max-width: 720px) {
+  #wMissions .body {
+    padding: 14px;
+  }
+  #wMissions .instrument {
+    padding: 11px;
+  }
+  #wMissions .clockwork button {
+    padding: 4px;
+    min-width: 32px;
+  }
+  #wMissions .clockwork output {
+    font-size: 16px;
+    padding: 0;
+  }
+  #wMissions .evidence pre {
+    font-size: 11px;
+    padding: 8px;
+  }
+  #wMissions .pick button {
+    font-size: 13px;
+  }
+  #wMissions form input {
+    padding: 9px 6px;
+  }
+}
+
+#wMissions.front .body button.departures, #wMissions .body button.departures {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: block;
+  width: 100%;
+  height: 136px;
+  margin-bottom: 16px;
+  background:
+    linear-gradient(0deg, #08062399, transparent),
+    url(city.png) center 63% / cover;
+  border: 1px solid #796894;
+  text-align: left;
+}
+.departures:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(#ffa26e69, #ff746940);
+  mix-blend-mode: screen;
+}
+.departures strong {
+  position: absolute;
+  top: 13px;
+  left: 13px;
+  font: bold 12px var(--mono);
+  letter-spacing: 1px;
+  background: #100d28ed;
+  color: #ffdf9d;
+  padding: 6px 10px;
+  border: 1px solid #ffdf9daa;
+}
+.departures:after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 17px;
+  background: repeating-linear-gradient(
+    90deg,
+    #14132c 0px 22px,
+    #06051a 22px 28px
+  );
+  border-top: 4px solid #06051a;
+}
+.train {
+  position: absolute;
+  bottom: 24px;
+  right: 16%;
+  display: flex;
+  gap: 3px;
+  width: 252px;
+  height: 27px;
+  animation: arrive 2.6s ease-out both;
+}
+.train i {
+  position: relative;
+  flex: 1;
+  background: linear-gradient(
+    #ece1fb 18%,
+    #7f81af 18% 54%,
+    #e5dbf3 54% 66%,
+    #765fca 66% 80%,
+    #393456 80%
+  );
+  border: 2px solid #171338;
+  border-radius: 3px 3px 0 0;
+  box-shadow: 0 4px #13102d;
+}
+.train i:before {
+  content: "";
+  position: absolute;
+  inset: 5px 4px auto;
+  height: 8px;
+  background: repeating-linear-gradient(
+    90deg,
+    #ffe29b 0 10px,
+    #473a65 10px 15px
+  );
+}
+.train i:last-child {
+  border-radius: 3px 12px 0 0;
+}
+.train i:last-child:after {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: 5px;
+  background: #fff5c2;
+  width: 4px;
+  height: 4px;
+  box-shadow: 4px 0 9px 3px #ffdfa4;
+}
+@keyframes arrive {
+  from {
+    transform: translateX(-210%);
+  }
+  to {
+    transform: none;
+  }
+}
+@media (max-width: 720px) {
+  #toast {
+    top: auto;
+    bottom: 12px;
+    min-width: min(285px, 94vw);
+    padding: 9px;
+  }
+  #wMissions .instrument .pick button {
+    min-height: 42px;
+  }
+  #wMissions .instrument meter {
+    width: 45%;
+  }
+  #wMissions .instrument output {
+    font-size: 16px;
+  }
+  #wMissions .tuner input {
+    height: 34px;
+  }
+  #wMissions .clockwork button {
+    height: 42px;
+  }
+}
+

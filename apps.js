@@ -45,12 +45,10 @@ const chapters = [
     "741",
   ],
 ];
-const ending =
-  "At 00:21, every departure board in the city shows the missing stop. All 26 passengers are back on the manifest. In the morning, a handwritten sign hangs at Iris Station. “Still here.” — Nix";
 function message() {
   let c = chapters[data.stage];
   $("#message").innerHTML =
-    `<button id="dismiss" aria-label="Dismiss notification">×</button><button class="transmission" data-open="${data.read ? "Missions" : "Mail"}">${icon("Mail")}<div><small>${!c ? "CASE CLOSED" : data.read ? "ACTIVE MISSION" : "NEW MESSAGE"}</small><h3>${c?.[0] || "Still here"}</h3><div>${c?.[1] || "The city remembers Iris."}</div><b>${data.read ? "View missions" : "Open message"} →</b></div></button>`;
+    `<button id="dismiss" aria-label="Dismiss notification">×</button><button class="transmission" data-open="${data.read ? "Missions" : "Mail"}">${icon("Mail")}<div><small>${!c ? "CASE CLOSED" : data.read ? "ACTIVE MISSION" : "NEW MESSAGE"}</small><h3>${c?.[0] || caseTitle()}</h3><div>${c?.[1] || "The city remembers Iris."}</div><b>${data.read ? "View missions" : "Open message"} →</b></div></button>`;
   $("#dismiss").onclick = () => ($("#message").hidden = true);
 }
 function mail(b, reading = true) {
@@ -67,47 +65,178 @@ function mail(b, reading = true) {
       .slice(0, data.stage + 1)
       .map(
         (c, i) =>
-          `<details ${i === data.stage ? "open" : ""}><summary>${i ? "Nix" : "Unknown"} &nbsp; / &nbsp; ${c[0]}</summary><p>${c[2]}</p><button data-open="Missions" class="primary">View missions →</button></details>`,
+          `<details ${i === data.stage ? "open" : ""}><summary>${sender(i)} &nbsp; / &nbsp; ${c[0]}</summary><p>${c[2]}</p><button data-open="Missions" class="primary">View missions →</button></details>`,
       )
       .reverse()
       .join("");
-  if (data.stage === 5)
+  if (data.stage === chapters.length)
     b.insertAdjacentHTML("afterbegin", "<p>" + ending + "</p>");
 }
-function missions(b) {
-  let c = chapters[data.stage];
-  b.scrollTop = 0;
-  b.innerHTML =
-    `<div class="route">${chapters.map((t, i) => `<span class="${i < data.stage ? "passed" : i === data.stage ? "current" : ""}">${i < data.stage ? "✓" : i + 1}</span>`).join("")}</div><small>THE IRIS FILES &nbsp; / &nbsp; ${data.stage} OF 5 COMPLETE</small><h2>${c?.[0] || "Still here"}</h2>${c ? `<p>${c[2]}</p><details><summary>Open evidence · ${c[3]}</summary><pre>${c[4]}</pre></details><form class="row"><input aria-label="Mission answer" required placeholder="Answer or ask for a hint" autocomplete="off"><button class="primary">Send ↵</button></form><p class="notice" role="status"></p><details><summary>Need a hint?</summary><p>${c[5]}</p></details>` : "<p>" + ending + '</p><button data-open="Profile">View achievements</button>'}` +
-    chapters
-      .slice(0, data.stage)
-      .map((t) => '<p class="green">✓ ' + t[0] + " &nbsp; +100 XP</p>")
-      .join("");
-  if (c)
-    b.querySelector("form").onsubmit = (e) => {
-      e.preventDefault();
-      if (!solve(b.querySelector("input").value))
-        b.querySelector(".notice").textContent = missionFeedback(
-          b.querySelector("input").value,
-          c,
-        );
-    };
+const interviews = [
+  [
+    "Why contact me?",
+    "Your terminal was the only one that kept yesterday’s timetable. Everybody else got a blank page at midnight.",
+  ],
+  [
+    "How did you get the recording?",
+    "My radio saves the last minute before the battery dies. I’ve never been so grateful for cheap batteries.",
+  ],
+  [
+    "Who counted the passengers?",
+    "The metal gate has a little wheel inside. It ticks for every ticket. Nobody thought to change the wheel.",
+  ],
+  [
+    "Why hide her name?",
+    "The city reads staff mail. She used to make these puzzles for her mum on the backs of ticket rolls.",
+  ],
+  [
+    "What about the passengers?",
+    "I trimmed the crowd shots. You’ll hear the mayor and the train brakes. That’s all.",
+  ],
+  [
+    "Who prints a ticket after midnight?",
+    "A staff pass works all night. Only the porter can issue one. I thought they closed that booth years ago.",
+  ],
+  [
+    "When did you last see her?",
+    "At dinner. She left a plate in the sink and said she had one last shift. I thought she was joking.",
+  ],
+  [
+    "Can you both go?",
+    "The key stays in the lock until its holder comes back. The other one of us will keep watch upstairs.",
+  ],
+  [
+    "What’s behind the gate?",
+    "A desk, a chipped mug, and a woman with a pair of scissors. She’s cutting a tape into strips.",
+  ],
+  [
+    "Why keep the tapes?",
+    "The first day they gave me a microphone, someone asked if I could sound a little less local. I kept every take after that.",
+  ],
+  [
+    "Why store them by the river?",
+    "The ferry crew lent us a room when the station ran out of shelves. It was two flights above the water then.",
+  ],
+  [
+    "How do you know the clock is fast?",
+    "The ferry horn goes off at midnight. Listen to the tape and you can hear me reading the clock over it. Eighteen past.",
+  ],
+  [
+    "Did anyone hear the real vote?",
+    "My dad was in the front row. He came home with a paper flower the kids made to celebrate keeping the station.",
+  ],
+  [
+    "Why does the clock need power?",
+    "Its time signal dates whatever we play. I won’t give them another chance to tell us it happened yesterday.",
+  ],
+  [
+    "What would Etta choose?",
+    "She turned the microphone toward the crowd, then put the tapes in my hands. “Both are true,” she said.",
+  ],
+];
+function caseTitle() {
+  return data.finale === "live" ? "The People’s Line" : "The Listening Room";
 }
-function solve(answer) {
-  if (!correctAnswer(answer)) return false;
-  data.stage++;
-  data.read = data.stage === 5;
+function missions(b) {
+  const i = data.stage,
+    c = chapters[i],
+    act = Math.min(2, Math.floor(i / 5)),
+    start = act * 5;
+  b.scrollTop = 0;
+  b.innerHTML = `<div class="casehead"><small>ACT ${["I", "II", "III"][act]} · ${acts[act]}</small><b>${i} / ${chapters.length}</b></div>
+ <div class="route" aria-label="Act progress">${chapters
+   .slice(start, start + 5)
+   .map(
+     (t, k) =>
+       `<span class="${start + k < i ? "passed" : start + k === i ? "current" : ""}">${start + k < i ? "✓" : start + k + 1}</span>`,
+   )
+   .join("")}</div>
+ <h2>${c?.[0] || caseTitle()}</h2>
+ ${
+   c
+     ? `<div class="brief"><b>${sender(i)} ›</b> ${c[2]}</div>
+ <details class="evidence"><summary>Open evidence · ${c[3]}</summary><pre>${c[4]}</pre></details>
+ <section class="instrument" aria-label="Mission controls"></section>
+ <form class="row"><input aria-label="Mission answer" required placeholder="Type or select above" autocomplete="off"><button class="primary">${choiceAt(i) ? "Choose" : "Send"} ↵</button></form>
+ <div class="notice" role="status"></div>
+ <details><summary>Need a hint?</summary><p>${c[5]}</p></details>
+ <details class="interview"><summary>Ask ${i ? sender(i) : "the sender"} · ${interviews[i][0]}</summary><p>${interviews[i][1]}</p></details>`
+     : `<button class="departures" aria-label="Replay train arrival" title="Replay arrival"><strong>06:10 &nbsp; IRIS · NOW ARRIVING</strong><span class="train" aria-hidden="true"><i></i><i></i><i></i></span></button><p>${ending}</p><p class="green">Endings found · ${data.endings?.length || 1} / 2</p>
+ <button data-open="Profile">Achievements</button>
+ <details><summary>Play another route</summary><p>Return to a choice and play forward again. Your XP, personal files and ending collection stay saved.</p>
+ <div class="pick"><button data-replay="7">Choose an ally</button><button data-replay="14">Choose an ending</button></div></details>`
+ }
+ ${
+   i
+     ? `<details class="casebook"><summary>Case notes · ${i} solved</summary>${chapters
+         .slice(0, i)
+         .map(
+           (t, k) =>
+             `<p>✓ ${t[0]} <b>${k === 7 ? data.ally : k === 14 ? data.finale : t[6]}</b></p>`,
+         )
+         .join("")}</details>`
+     : ""
+ }`;
+  if (!c) {
+    b.querySelector(".departures").onclick = () => {
+      const train = b.querySelector(".train");
+      train.replaceWith(train.cloneNode(true));
+      beep(225, 0.45);
+    };
+    b.querySelectorAll("[data-replay]").forEach(
+      (el) =>
+        (el.onclick = () => {
+          data.stage = +el.dataset.replay;
+          if (data.stage === 7) delete data.ally;
+          delete data.finale;
+          refreshStory();
+        }),
+    );
+    return;
+  }
+  const input = b.querySelector("form input"),
+    notice = b.querySelector(".notice");
+  input.oninput = () => (notice.textContent = "");
+  puzzle(b.querySelector(".instrument"), i, input);
+  b.querySelector("form").onsubmit = (e) => {
+    e.preventDefault();
+    if (!solve(input.value)) {
+      notice.textContent = missionFeedback(input.value, c);
+      notice.scrollIntoView({ block: "nearest" });
+    }
+  };
+}
+function refreshStory() {
+  buildStory();
+  data.read = data.stage === chapters.length || active?.id === "wMissions";
   save();
   statusBar();
   message();
   $("#message").hidden = false;
   if ($("#wMissions")) missions($("#wMissions .body"));
-  if ($("#wFiles") && !$("#wFiles textarea")) explorer($("#wFiles .body"));
-  if ($("#wMail")) mail($("#wMail .body"), false);
+  if ($("#wFiles") && !$("#wFiles textarea:not([readonly])"))
+    explorer($("#wFiles .body"));
+  if ($("#wMail")) {
+    mail($("#wMail .body"), false);
+    $("#wMail .body").scrollTop = 0;
+  }
+}
+function solve(answer) {
+  if (!correctAnswer(answer)) return false;
+  if (data.stage === 7) data.ally = storyAnswer(answer);
+  if (data.stage === 14) {
+    data.finale = storyAnswer(answer);
+    data.endings = [...new Set([...(data.endings || []), data.finale])];
+  }
+  const fresh = data.stage >= (data.highest || 0);
+  data.stage++;
+  data.highest = Math.max(data.highest || 0, data.stage);
+  refreshStory();
   beep(740, 0.32);
-  toast("Mission complete  +100 XP");
+  toast(fresh ? "Mission complete  +100 XP" : "Mission replayed");
   return true;
 }
+
 const evidence = () =>
   chapters
     .slice(0, data.stage + 1)
@@ -188,7 +317,7 @@ function explorer(b) {
   }
 }
 function terminal(b) {
-  b.innerHTML = `<div id="screen"><div id="log"><div class="logo"><button title="Boo!" id="boo">${icon("Ghost")}</button>${wordmark()}</div><div class="version">HackerDesk OS v1.1.0</div><p>Welcome back, <b>operator</b>.<br>Ask “what’s next?” or type <button class="link" data-cmd="help">help</button>.</p><p class="ping">${icon("Mail")}<button data-open="Mail">${data.read ? "Open inbox" : "You have 1 new message."}</button></p></div><form><b>operator@hackerdesk</b><em>:~</em>$ <label><input autocomplete="off" aria-label="Terminal command" id="cmd" spellcheck="false" autocapitalize="off" placeholder=" "><i></i></label></form></div><div class="status"><span>●</span> Online <div class="space"></div>${["help", "ls", "missions", "clear"].map((s) => `<button data-cmd="${s}">${s}</button>`).join("")}</div>`;
+  b.innerHTML = `<div id="screen"><div id="log"><div class="logo"><button title="Boo!" id="boo">${icon("Ghost")}</button>${wordmark()}</div><div class="version">HackerDesk OS v2.0.0</div><p>Welcome back, <b>operator</b>.<br>Ask “what’s next?” or type <button class="link" data-cmd="help">help</button>.</p><p class="ping">${icon("Mail")}<button data-open="Mail">${data.read ? "Open inbox" : "You have 1 new message."}</button></p></div><form><b>operator@hackerdesk</b><em>:~</em>$ <label><input autocomplete="off" aria-label="Terminal command" id="cmd" spellcheck="false" autocapitalize="off" placeholder=" "><i></i></label></form></div><div class="status"><span>●</span> Online <div class="space"></div>${["help", "ls", "missions", "clear"].map((s) => `<button data-cmd="${s}">${s}</button>`).join("")}</div>`;
   let input = b.querySelector("input"),
     log = b.querySelector("#log"),
     screen = b.firstChild,
@@ -256,7 +385,7 @@ function terminal(b) {
       case "help":
         print(
           "Try “open my inbox”, “show the evidence”, “play Snake” or “I think it’s …”.\n\n" +
-            "ls              list files\ncat <file>      read a file\nmission         show current clue\nhint            get a nudge\nsend <answer>   solve a mission\nwhoami · date · echo · clear\nOpen any app by name:\n" +
+            "ls              list files\ncat <file>      read a file\nmission         show current clue\nhint            get a nudge\nsend <answer>   solve a mission\nask · recap · whoami · date · echo · clear\nOpen any app by name:\n" +
             available().join(" · "),
         );
         break;
@@ -271,22 +400,42 @@ function terminal(b) {
         print(readVirtualFile(arg));
         break;
       case "mission":
-        print(c ? c[2] + "\nTry: cat " + c[3] : ending);
+        print(
+          c
+            ? c[0] +
+                " · " +
+                sender(data.stage) +
+                "\n" +
+                c[2] +
+                "\nTry: cat " +
+                c[3] +
+                " or open missions"
+            : ending,
+        );
         break;
       case "hint":
         print(c?.[5] || ending);
         break;
-      case "send":
+      case "send": {
+        const reward =
+          data.stage >= (data.highest || 0) ? "+100 XP." : "Replay complete.";
+
         print(
           !c
             ? ending
             : solve(arg)
               ? data.stage === chapters.length
-                ? "Signal received! +100 XP.\n" + ending
-                : "Signal received! +100 XP. Ask “what’s next?”"
+                ? "Signal received! " + reward + "\n" + ending
+                : "Signal received! " +
+                  reward +
+                  "\n" +
+                  (data.stage === 5 ? "Still here. " : "") +
+                  chapters[data.stage][0] +
+                  " · Ask “what’s next?”"
               : missionFeedback(arg, c),
         );
         break;
+      }
       case "whoami":
         print(
           "operator • Level " +
@@ -295,7 +444,9 @@ function terminal(b) {
             xp() +
             " XP • " +
             data.stage +
-            "/5 missions",
+            "/" +
+            chapters.length +
+            " missions",
         );
         break;
       case "echo":
@@ -379,7 +530,7 @@ function storeApp(b) {
 }
 function profile(b) {
   b.innerHTML =
-    `<div class="row">${icon("Profile")}<h2>Operator · ${xp()} XP</h2></div><p>${data.stage}/5 missions complete</p>` +
+    `<div class="row">${icon("Profile")}<h2>Operator · ${xp()} XP</h2></div><p>${data.stage}/${chapters.length} missions complete</p>` +
     Object.entries({
       "Ghost whisperer": "Find the ghost in Terminal",
       Archivist: "Save a personal file",

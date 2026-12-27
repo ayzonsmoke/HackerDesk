@@ -8,9 +8,17 @@ A train that never ran. A station missing from every map. One unread message fro
 
 ## Pick up the signal
 
-Open **Ghost Signal** in Mail, then choose **View missions**. Read the evidence and send your answer. Each of the five chapters adds another file to the desktop.
+Open **Ghost Signal** in Mail, then choose **View missions**. Read the evidence and send your answer. Each of the 15 missions adds an evidence file. Use the puzzle controls or type your answer. Returning players who finished the original story can continue from mission six in the same browser.
 
 Prefer a keyboard? Type `mission`, then `ls` and `cat trains.txt`. Use `send <answer>` to reply or `hint` for a nudge. Up and down recall commands. Try clicking the ghost.
+
+## Follow the night shift
+
+- **Act I · The Iris Files** — Find the missing station, reconstruct the radio call and put a train back on the map.
+- **Act II · The Night Shift** — Tune a receiver, trace the passage under the clock and decide who gets the only spare key. Your ally changes the next puzzle.
+- **Act III · The Memory Line** — Rescue an archive, test a timeline and decide who gets the microphone.
+
+Use **Ask** in Missions or type `ask` in Terminal to hear from the person on the line. Type `recap` for solved clues. After the finale, open **Play another route** in Missions to revisit either decision. Both endings count toward your collection. Replays keep your XP and personal files without awarding duplicate XP.
 
 ## Talk to the terminal
 

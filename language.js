@@ -35,8 +35,27 @@ function candidate(text) {
     .replace(/\bone\b/g, "1")
     .replace(/\s/g, "");
 }
+function storyAnswer(text) {
+  let s = words(text)
+    .replace(
+      /^(?:i choose|choose|pick|im going with|i pick the|lets go with|tune(?: to)?|give the key to|i pick|go with|play the|select) /,
+      "",
+    )
+    .replace(/ mhz$/, "");
+  if (data.stage === 8 && data.ally === "mara" && /^a ?b$/.test(s)) return "ab";
+  if (data.stage === 11 && s === "11 49 pm") return "2349";
+  if (data.stage === 13)
+    s = s
+      .replace(/recorder/g, "r")
+      .replace(/clock/g, "c")
+      .replace(/platform/g, "p");
+  return candidate(s);
+}
 function correctAnswer(text) {
-  return !!chapters[data.stage] && candidate(text) === chapters[data.stage][6];
+  return (
+    !!chapters[data.stage] &&
+    chapters[data.stage][6].split("|").includes(storyAnswer(text))
+  );
 }
 function needHint(q) {
   return (
@@ -57,13 +76,13 @@ function missionFeedback(text, c) {
     return "Send one guess you want to try.";
   return (
     "No match. " +
-    [
+    ([
       "Try a station name.",
       "Try one word in time order.",
       "Include the letter and both digits.",
       "Try her first name.",
       "Try three digits from west to east.",
-    ][data.stage]
+    ][data.stage] || c[5])
   );
 }
 // One insertion, omission, replacement or adjacent swap.
@@ -167,6 +186,33 @@ function readVirtualFile(arg) {
 function interpret(raw, chapter) {
   let q = requestText(raw),
     reply = (t) => ["say", t];
+  if (
+    chapter &&
+    /^(?:ask|talk to|speak to|interview)(?: nix| mara| etta| the sender| unknown)?$/.test(
+      q,
+    )
+  ) {
+    const [question, answer] = interviews[data.stage];
+    const person = sender(data.stage);
+    if (
+      / (?:nix|mara|etta|unknown)$/.test(q) &&
+      !q.endsWith(person.toLowerCase())
+    )
+      return reply(person + " is on the line. Try ‘ask’.");
+    return reply("You › " + question + "\n" + person + " › " + answer);
+  }
+  if (/^(?:recap|case notes|story so far)$/.test(q))
+    return reply(
+      chapters
+        .slice(0, data.stage)
+        .map(
+          (t, i) =>
+            t[0] +
+            " · " +
+            (i === 7 ? data.ally : i === 14 ? data.finale : t[6]),
+        )
+        .join("\n") || "Open Mail to start the case.",
+    );
   let explicit = raw.match(
     /^(cat|echo|send|submit|guess|answer|reply)(?:\s+([\s\S]*))?$/i,
   );

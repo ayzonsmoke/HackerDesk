@@ -56,7 +56,8 @@ function beep(f = 620, d = 0.09) {
   osc.start();
   osc.stop(t + d);
 }
-const xp = () => data.stage * 100 + data.badges.length * 25;
+const xp = () =>
+  Math.max(data.stage, data.highest || 0) * 100 + data.badges.length * 25;
 function badge(name) {
   if (!data.badges.includes(name)) {
     data.badges.push(name);
@@ -244,7 +245,7 @@ function menu(id, anchor) {
             day: "numeric",
             year: "numeric",
           })
-        : `<p class="green">● Local session</p>HackerDesk v1.1<br>Saved in this browser<hr>${shortcut("Settings")}${shortcut("Profile")}<button id="hideAll">Show desktop</button>`;
+        : `<p class="green">● Local session</p>HackerDesk v2.0<br>Saved in this browser<hr>${shortcut("Settings")}${shortcut("Profile")}<button id="hideAll">Show desktop</button>`;
   p.style.left =
     Math.max(
       6,
