@@ -20,6 +20,12 @@ Prefer a keyboard? Type `mission`, then `ls` and `cat trains.txt`. Use `send <an
 
 Use **Ask** in Missions or type `ask` in Terminal to hear from the person on the line. Type `recap` for solved clues. After the finale, open **Play another route** in Missions to revisit either decision. Both endings count toward your collection. Replays keep your XP and personal files without awarding duplicate XP.
 
+## Visit the Caseboard
+
+Open **Caseboard** in the top bar or type **map**. Review solved clues, read earlier messages and resume the active mission. Your latest puzzle selections and typed answer survive a reload in the same browser. Undo steps back through changes, and Reset puzzle clears just the current attempt.
+
+**Lost & Found** opens three optional cases after missions 1, 5 and 15. Repair a torn transfer, light the signal box and plant the rooftop garden. Each pays 25 XP once. Finish all three to read a bonus scene that reflects your ending. Type **side quests** to jump there.
+
 ## Talk to the terminal
 
 Try **“What's next?”**, **“Can you open my inbox?”**, **“Show me the evidence”**, **“I'm stuck”** or **“Let's play Snake”**. You can also type a guess directly or use a sentence like “I think the missing station is …” in either the terminal or the mission form.
@@ -32,7 +38,7 @@ HackerDesk uses local rules for English requests. It recognizes common aliases a
 - Save personal text files. Give a file a name like `ideas/notes.txt` to put it in a folder.
 - Try HTML, CSS and JavaScript in Code Editor. Press Run to preview your own code in a sandboxed frame.
 - Play Snake with the arrow keys or touch controls. In Minesweeper, use Flag mode or right-click to mark mines.
-- Collect six achievements, install Notes, and earn 100 XP to adopt Ghost. Try rain with a different wallpaper in Settings.
+- Collect nine achievements, install Notes, and earn 100 XP to adopt Ghost. Try rain with a different wallpaper in Settings.
 
 ## Run locally
 

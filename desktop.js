@@ -68,6 +68,7 @@ function badge(name) {
   }
 }
 const names = {
+  Board: "Caseboard",
   Code: "Code Editor",
   Store: "App Store",
   Profile: "Achievements",
@@ -83,12 +84,14 @@ const apps = [
   "Store",
   "Settings",
   "Profile",
+  "Board",
 ];
 const available = () => apps.concat(data.installed);
 function shortcut(id) {
   return `<button data-open="${id}" aria-label="${title(id)}">${icon(id)}<span>${title(id)}</span></button>`;
 }
 function statusBar() {
+  boardStatus();
   $("#level").innerHTML =
     `<b>LVL ${String(1 + Math.floor(xp() / 100)).padStart(2, "0")}</b> <span>${xp()} XP</span>`;
   $("#audio").innerHTML = line(
@@ -178,6 +181,8 @@ function launch(id, toggle = false) {
   if (!available().includes(id)) return;
   let w = $("#w" + id);
   if (w) {
+    if (id === "Board" && w.lastChild.dataset.stage !== String(data.stage))
+      caseboard(w.lastChild, w.lastChild.dataset.tab);
     if (id === "Mail" && !data.read) mail(w.lastChild);
     if (toggle && w === active) return hideWin(w);
     focusWin(w);
@@ -245,7 +250,7 @@ function menu(id, anchor) {
             day: "numeric",
             year: "numeric",
           })
-        : `<p class="green">● Local session</p>HackerDesk v2.0<br>Saved in this browser<hr>${shortcut("Settings")}${shortcut("Profile")}<button id="hideAll">Show desktop</button>`;
+        : `<p class="green">● Local session</p>HackerDesk v2.1<br>Saved in this browser<hr>${shortcut("Settings")}${shortcut("Profile")}<button id="hideAll">Show desktop</button>`;
   p.style.left =
     Math.max(
       6,

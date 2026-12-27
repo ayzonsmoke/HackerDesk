@@ -143,7 +143,7 @@ function missions(b) {
     act = Math.min(2, Math.floor(i / 5)),
     start = act * 5;
   b.scrollTop = 0;
-  b.innerHTML = `<div class="casehead"><small>ACT ${["I", "II", "III"][act]} · ${acts[act]}</small><b>${i} / ${chapters.length}</b></div>
+  b.innerHTML = `<div class="casehead"><small>ACT ${["I", "II", "III"][act]} · ${acts[act]}</small><b>${i} / ${chapters.length}</b><button class="mapLink">Story map ↗</button></div>
  <div class="route" aria-label="Act progress">${chapters
    .slice(start, start + 5)
    .map(
@@ -157,12 +157,12 @@ function missions(b) {
      ? `<div class="brief"><b>${sender(i)} ›</b> ${c[2]}</div>
  <details class="evidence"><summary>Open evidence · ${c[3]}</summary><pre>${c[4]}</pre></details>
  <section class="instrument" aria-label="Mission controls"></section>
- <form class="row"><input aria-label="Mission answer" required placeholder="Type or select above" autocomplete="off"><button class="primary">${choiceAt(i) ? "Choose" : "Send"} ↵</button></form>
+ <div class="tools"><button class="undo">↶ Undo</button><button class="restart">Reset puzzle</button></div><form class="row"><input maxlength="180" aria-label="Mission answer" required placeholder="Type or select above" autocomplete="off"><button class="primary">${choiceAt(i) ? "Choose" : "Send"} ↵</button></form>
  <div class="notice" role="status"></div>
  <details><summary>Need a hint?</summary><p>${c[5]}</p></details>
  <details class="interview"><summary>Ask ${i ? sender(i) : "the sender"} · ${interviews[i][0]}</summary><p>${interviews[i][1]}</p></details>`
      : `<button class="departures" aria-label="Replay train arrival" title="Replay arrival"><strong>06:10 &nbsp; IRIS · NOW ARRIVING</strong><span class="train" aria-hidden="true"><i></i><i></i><i></i></span></button><p>${ending}</p><p class="green">Endings found · ${data.endings?.length || 1} / 2</p>
- <button data-open="Profile">Achievements</button>
+ <button class="bonus">Lost &amp; Found · ${recovered()} / 3 →</button> <button data-open="Profile">Achievements</button>
  <details><summary>Play another route</summary><p>Return to a choice and play forward again. Your XP, personal files and ending collection stay saved.</p>
  <div class="pick"><button data-replay="7">Choose an ally</button><button data-replay="14">Choose an ending</button></div></details>`
  }
@@ -177,7 +177,9 @@ function missions(b) {
          .join("")}</details>`
      : ""
  }`;
+  b.querySelector(".mapLink").onclick = () => openBoard();
   if (!c) {
+    b.querySelector(".bonus").onclick = () => openBoard("lost");
     b.querySelector(".departures").onclick = () => {
       const train = b.querySelector(".train");
       train.replaceWith(train.cloneNode(true));
@@ -197,7 +199,7 @@ function missions(b) {
   const input = b.querySelector("form input"),
     notice = b.querySelector(".notice");
   input.oninput = () => (notice.textContent = "");
-  puzzle(b.querySelector(".instrument"), i, input);
+  mountPuzzle(b, i, input);
   b.querySelector("form").onsubmit = (e) => {
     e.preventDefault();
     if (!solve(input.value)) {
@@ -207,12 +209,16 @@ function missions(b) {
   };
 }
 function refreshStory() {
+  delete data.draft;
   buildStory();
   data.read = data.stage === chapters.length || active?.id === "wMissions";
   save();
   statusBar();
   message();
   $("#message").hidden = false;
+  const board = $("#wBoard .body");
+  if (board && !board.classList.contains("playing"))
+    caseboard(board, board.dataset.tab);
   if ($("#wMissions")) missions($("#wMissions .body"));
   if ($("#wFiles") && !$("#wFiles textarea:not([readonly])"))
     explorer($("#wFiles .body"));
@@ -233,7 +239,13 @@ function solve(answer) {
   data.highest = Math.max(data.highest || 0, data.stage);
   refreshStory();
   beep(740, 0.32);
-  toast(fresh ? "Mission complete  +100 XP" : "Mission replayed");
+  toast(
+    fresh
+      ? lostCases.some((c) => c.unlock === data.stage)
+        ? "Lost & Found unlocked · +100 XP"
+        : "Mission complete  +100 XP"
+      : "Mission replayed",
+  );
   return true;
 }
 
@@ -317,7 +329,7 @@ function explorer(b) {
   }
 }
 function terminal(b) {
-  b.innerHTML = `<div id="screen"><div id="log"><div class="logo"><button title="Boo!" id="boo">${icon("Ghost")}</button>${wordmark()}</div><div class="version">HackerDesk OS v2.0.0</div><p>Welcome back, <b>operator</b>.<br>Ask “what’s next?” or type <button class="link" data-cmd="help">help</button>.</p><p class="ping">${icon("Mail")}<button data-open="Mail">${data.read ? "Open inbox" : "You have 1 new message."}</button></p></div><form><b>operator@hackerdesk</b><em>:~</em>$ <label><input autocomplete="off" aria-label="Terminal command" id="cmd" spellcheck="false" autocapitalize="off" placeholder=" "><i></i></label></form></div><div class="status"><span>●</span> Online <div class="space"></div>${["help", "ls", "missions", "clear"].map((s) => `<button data-cmd="${s}">${s}</button>`).join("")}</div>`;
+  b.innerHTML = `<div id="screen"><div id="log"><div class="logo"><button title="Boo!" id="boo">${icon("Ghost")}</button>${wordmark()}</div><div class="version">HackerDesk OS v2.1.0</div><p>Welcome back, <b>operator</b>.<br>Ask “what’s next?” or type <button class="link" data-cmd="help">help</button>.</p><p class="ping">${icon("Mail")}<button data-open="Mail">${data.read ? "Open inbox" : "You have 1 new message."}</button></p></div><form><b>operator@hackerdesk</b><em>:~</em>$ <label><input autocomplete="off" aria-label="Terminal command" id="cmd" spellcheck="false" autocapitalize="off" placeholder=" "><i></i></label></form></div><div class="status"><span>●</span> Online <div class="space"></div>${["help", "ls", "missions", "clear"].map((s) => `<button data-cmd="${s}">${s}</button>`).join("")}</div>`;
   let input = b.querySelector("input"),
     log = b.querySelector("#log"),
     screen = b.firstChild,
@@ -361,6 +373,9 @@ function terminal(b) {
       [cmd, arg] = interpret(s, c);
     print("❯ " + s);
     switch (cmd) {
+      case "board":
+        openBoard(arg);
+        break;
       case "say":
         print(arg);
         break;
@@ -385,7 +400,7 @@ function terminal(b) {
       case "help":
         print(
           "Try “open my inbox”, “show the evidence”, “play Snake” or “I think it’s …”.\n\n" +
-            "ls              list files\ncat <file>      read a file\nmission         show current clue\nhint            get a nudge\nsend <answer>   solve a mission\nask · recap · whoami · date · echo · clear\nOpen any app by name:\n" +
+            "ls              list files\ncat <file>      read a file\nmission         show current clue\nhint            get a nudge\nsend <answer>   solve a mission\nmap · lost and found · ask · recap · whoami · date · echo · clear\nOpen any app by name:\n" +
             available().join(" · "),
         );
         break;
@@ -538,6 +553,9 @@ function profile(b) {
       "High score": "Eat three pixels in Snake",
       "Clear skies": "Clear the minefield",
       "Best friends": "Pet Ghost five times",
+      "Ticket inspector": "Reassemble the transfer",
+      Lamplighter: "Restore the signal box",
+      "Station gardener": "Plant the rooftop garden",
     })
       .map(
         ([k, v]) =>
@@ -584,6 +602,7 @@ function settings(b) {
   };
 }
 const renderers = {
+  Board: (b) => caseboard(b),
   Terminal: terminal,
   Files: explorer,
   Mail: mail,

@@ -151,7 +151,7 @@ if (!data.storyVersion) {
 buildStory();
 
 // A guess is only committed on Send. Interactive tools share the same answer field.
-function puzzle(box, i, input) {
+function puzzle(box, i, input, restored, capture) {
   const find = (s) => box.querySelector(s),
     buttons = () => [...box.querySelectorAll("button")];
   const set = (v) => {
@@ -162,6 +162,15 @@ function puzzle(box, i, input) {
     `<button type="button" ${extra}>${label}</button>`;
   function panel(label, body) {
     box.innerHTML = `<small>${label}</small>${body}`;
+  }
+  const pressed = () =>
+    buttons().flatMap((el, j) =>
+      el.getAttribute("aria-pressed") === "true" ? [j] : [],
+    );
+  function restoreButtons() {
+    buttons().forEach((el, j) =>
+      el.setAttribute("aria-pressed", restored.includes(j)),
+    );
   }
   function pick(label, options, values = options) {
     panel(
@@ -177,11 +186,13 @@ function puzzle(box, i, input) {
         (el.onclick = () => {
           buttons().forEach((b) => b.setAttribute("aria-pressed", b === el));
           set(values[j]);
+          capture([j]);
         }),
     );
+    restoreButtons();
   }
   function order(label, tiles, values = tiles) {
-    let list = [];
+    let list = [...restored];
     panel(
       label,
       '<div class="pick">' +
@@ -201,8 +212,11 @@ function puzzle(box, i, input) {
           let parts = list.map((k) => values[k]);
           find(".sequence").textContent = parts.join(" → ");
           set(parts.join(" "));
+          capture([...list]);
         }),
     );
+    restoreButtons();
+    find(".sequence").textContent = list.map((k) => values[k]).join(" → ");
   }
   switch (i) {
     case 0:
@@ -238,6 +252,7 @@ function puzzle(box, i, input) {
         '<div class="tuner"><output></output><input aria-label="Frequency" type="range" min="880" max="980" step="5" value="880"></div>',
       );
       let dial = find("input");
+      if (restored.length) dial.value = restored[0];
       const tune = () => {
         let frequency = (dial.value / 10).toFixed(1);
         find("output").textContent = frequency + " MHz";
@@ -245,6 +260,7 @@ function puzzle(box, i, input) {
       };
       dial.oninput = () => {
         tune();
+        capture([dial.value]);
         beep(190 + (dial.value - 880) * 3, 0.12);
       };
       tune();
@@ -269,7 +285,7 @@ function puzzle(box, i, input) {
           "N",
           "",
         ],
-        path = [0];
+        path = restored.length ? [...restored] : [0];
       panel(
         "Stairs → Lantern · Tap adjacent letters",
         '<div class="passage">' +
@@ -306,6 +322,7 @@ function puzzle(box, i, input) {
               return;
             }
             draw();
+            capture([...path]);
           }),
       );
       draw();
@@ -358,8 +375,10 @@ function puzzle(box, i, input) {
               el.getAttribute("aria-pressed") !== "true",
             );
             lights();
+            capture(pressed());
           }),
       );
+      restoreButtons();
       lights();
       break;
     case 9:
@@ -384,7 +403,7 @@ function puzzle(box, i, input) {
       );
       break;
     case 11: {
-      let minutes = 7;
+      let minutes = restored[0] ?? 7;
       panel(
         "Ferry clock · 18 minutes fast",
         '<div class="clockwork">' +
@@ -404,7 +423,11 @@ function puzzle(box, i, input) {
         set(stamp);
       };
       buttons().forEach(
-        (el, j) => (el.onclick = () => turn([-10, -1, 1, 10][j])),
+        (el, j) =>
+          (el.onclick = () => {
+            turn([-10, -1, 1, 10][j]);
+            capture([minutes]);
+          }),
       );
       turn(0);
       break;
@@ -446,8 +469,10 @@ function puzzle(box, i, input) {
               el.getAttribute("aria-pressed") !== "true",
             );
             update();
+            capture(pressed());
           }),
       );
+      restoreButtons();
       update();
       break;
     }
@@ -459,4 +484,57 @@ function puzzle(box, i, input) {
       );
       break;
   }
+}
+// Save a compact snapshot of the current puzzle. Restore by rendering state,
+// not by replaying actions, so loading a game never plays sounds or submits.
+function mountPuzzle(b, i, input) {
+  const box = b.querySelector(".instrument"),
+    undo = b.querySelector(".undo"),
+    reset = b.querySelector(".restart");
+  const draft =
+    data.draft?.stage === i ? data.draft : { stage: i, past: [], state: null };
+  let editing = false;
+  function record(next) {
+    if (draft.state && !editing) draft.past.push(draft.state);
+    draft.past = draft.past.slice(-40);
+    draft.state = next;
+    data.draft = draft;
+    save();
+    undo.disabled = !draft.past.length;
+    reset.disabled = false;
+  }
+  function draw() {
+    editing = false;
+    const current = draft.state;
+    input.value = "";
+    puzzle(box, i, input, current?.controls || [], (controls) => {
+      editing = false;
+      record({ controls, value: input.value });
+    });
+    if (current) input.value = current.value;
+    else draft.state = { controls: [], value: input.value };
+    undo.disabled = !draft.past.length;
+    reset.disabled = !draft.past.length && !data.draft;
+    b.querySelector(".notice").textContent = "";
+  }
+  input.addEventListener("input", (e) => {
+    if (!e.isTrusted) return;
+    record({ controls: draft.state.controls, value: input.value });
+    editing = true;
+  });
+  input.addEventListener("blur", () => (editing = false));
+  undo.onclick = () => {
+    if (!draft.past.length) return;
+    draft.state = draft.past.pop();
+    draw();
+    save();
+  };
+  reset.onclick = () => {
+    draft.past = [];
+    draft.state = null;
+    delete data.draft;
+    draw();
+    save();
+  };
+  draw();
 }

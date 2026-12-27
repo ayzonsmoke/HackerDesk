@@ -617,7 +617,7 @@ small,
   pointer-events: none;
   color: var(--mint);
 }
-.body:not(#wTerminal .body) button,
+.body:not(:where(#wTerminal .body)) button,
 textarea,
 input:not(#cmd),
 details,
@@ -628,7 +628,7 @@ pre,
   border-radius: 7px;
   border: 1px solid #444166;
 }
-.body:not(#wTerminal .body) button:hover,
+.body:not(:where(#wTerminal .body)) button:hover,
 button.selected {
   border-color: var(--mint) !important;
   color: var(--mint);
@@ -1303,7 +1303,8 @@ button:disabled {
   }
 }
 
-#wMissions.front .body button.departures, #wMissions .body button.departures {
+#wMissions.front .body button.departures,
+#wMissions .body button.departures {
   position: relative;
   isolation: isolate;
   overflow: hidden;
@@ -1429,3 +1430,368 @@ button:disabled {
   }
 }
 
+/* Story navigation and station desk */
+#boardLink {
+  gap: 8px;
+  margin-right: 8px;
+}
+#boardLink .sprite {
+  width: 21px;
+  height: 21px;
+}
+#boardLink b {
+  border-radius: 10px;
+  background: #ff98bf;
+  color: #1b1229;
+  font: bold 11px/17px var(--mono);
+  width: 17px;
+}
+#wBoard {
+  width: 565px;
+  height: min(720px, 96%);
+  top: 2%;
+  left: 29%;
+}
+#wBoard .body {
+  padding: 0;
+}
+.caseTabs {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  gap: 5px;
+  padding: 10px 16px;
+  background: #17162f;
+  border-bottom: 1px solid #3e375b;
+}
+#wBoard .caseTabs button {
+  flex: 1;
+  padding: 8px 4px;
+  font-size: 13px;
+  background: transparent;
+  border: 1px solid transparent;
+  color: #b3afce;
+}
+#wBoard .caseTabs button[aria-pressed="true"] {
+  background: #292645;
+  border-color: #524777;
+  color: var(--mint);
+}
+.casePage {
+  padding: 18px;
+}
+.panorama {
+  background:
+    linear-gradient(90deg, #080921fa, #08092199 51%, transparent),
+    url(city.png) 65% 36% / cover;
+  padding: 22px;
+  border-radius: 10px;
+  border: 1px solid #675887;
+  min-height: 144px;
+}
+.panorama.found {
+  background-position: 60% 70%;
+  padding-right: 30%;
+  font-size: 13px;
+  text-shadow: 0 2px 3px black;
+}
+.panorama h2 {
+  margin: 4px 0 12px;
+  font-size: 23px;
+}
+.rail {
+  padding: 20px 0 0 15px;
+  border-left: 2px solid #51476f;
+  margin-left: 7px;
+}
+.rail small {
+  text-transform: uppercase;
+  display: block;
+  margin-bottom: 10px;
+}
+#wBoard .rail details,
+#wBoard button.now,
+.later {
+  position: relative;
+  padding: 8px 11px;
+  margin: 5px 0;
+  color: #e8e3fa;
+}
+#wBoard .rail summary {
+  color: #e8e3fa;
+}
+.rail b {
+  color: var(--mint);
+}
+.rail summary b {
+  float: right;
+}
+#wBoard button.now {
+  width: 100%;
+  text-align: left;
+  color: var(--mint);
+  border-color: var(--mint);
+  background: #163038;
+}
+.rail .now:before,
+.rail details:before,
+.later:before {
+  content: "";
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--mint);
+  left: -22px;
+  top: 14px;
+  box-shadow: 0 0 0 4px #111127;
+}
+.rail .now:before {
+  box-shadow: 0 0 12px var(--mint);
+}
+.later:before {
+  left: -21px;
+  background: #635982;
+}
+#wBoard .later {
+  color: #9189af;
+  line-height: 19px;
+}
+#wBoard .sideCard,
+.itemTitle {
+  display: flex;
+  align-items: center;
+  gap: 17px;
+  text-align: left;
+  width: 100%;
+  margin: 13px 0;
+  padding: 16px;
+}
+#wBoard .sideCard {
+  background: linear-gradient(115deg, #282445, #1a182e);
+  font-size: 13px;
+  color: #bdb6d6;
+}
+.sideCard strong {
+  font-size: 16px;
+  color: #fff;
+}
+.sideCard b {
+  margin-left: auto;
+  color: var(--mint);
+  font-size: 18px;
+}
+.sideCard:disabled .sprite {
+  filter: grayscale(1);
+}
+#wBoard .sideCard:disabled {
+  opacity: 0.64;
+}
+.locked {
+  text-align: center;
+  color: #aaa5c7;
+}
+#wBoard .roof {
+  background:
+    linear-gradient(#342242aa, #1d1a31),
+    url(city.png) center / cover;
+}
+#wBoard .brief {
+  padding: 12px 16px;
+  border-left: 3px solid var(--mint);
+  background: #211f3a;
+  color: #e1daf9;
+}
+#wBoard .pick {
+  display: flex;
+  gap: 10px;
+}
+.itemTitle h2 {
+  margin: 0;
+}
+.mini {
+  display: grid;
+  gap: 7px;
+  margin: 15px auto;
+  max-width: 365px;
+}
+.mini0 {
+  grid-template-columns: repeat(2, 1fr);
+}
+#wBoard .mini button {
+  font-size: 16px;
+  padding: 6px;
+  min-height: 41px;
+}
+#wBoard .mini0 button {
+  color: #ffc774;
+  border: 1px dashed #bf8654;
+  background: #37273b;
+}
+#wBoard .mini0 button[aria-pressed="true"] {
+  background: #ffd793;
+  color: #17142a;
+}
+.ticketLine {
+  display: block;
+  font-size: 19px;
+  text-align: center;
+  color: #ffda99;
+  height: 32px;
+}
+.mini1 {
+  grid-template-columns: repeat(3, 1fr);
+  max-width: 204px;
+}
+#wBoard .mini1 button,
+#wBoard .mini2 button {
+  aspect-ratio: 1;
+  color: #827f9b;
+}
+#wBoard .mini1 button[aria-pressed="true"] {
+  color: #fff8c5;
+  background: #754923;
+  box-shadow: inset 0 0 14px #ffa84277;
+  border-color: #ffbe63;
+  font-size: 22px;
+}
+.mini2 {
+  grid-template-columns: repeat(6, 1fr);
+  gap: 4px;
+  max-width: 310px;
+}
+.mini2 span {
+  display: grid;
+  place-content: center;
+  text-align: center;
+  line-height: 1.1;
+  font-size: 13px;
+  color: #ece8fd;
+}
+#wBoard .mini2 button[aria-pressed="true"] {
+  background: #1d4547;
+  color: var(--mint);
+  border-color: var(--mint);
+}
+#wBoard .verdict {
+  color: #ffafcb;
+}
+#wMissions .tools {
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+  margin-top: 5px;
+}
+#wMissions .tools button,
+#wMissions .mapLink {
+  background: none;
+  border-color: transparent;
+  padding: 3px 5px;
+  font-size: 12px;
+  color: #c5bddf;
+}
+#wMissions .casehead b {
+  margin-left: auto;
+}
+#wMissions button.mapLink {
+  color: var(--mint);
+  white-space: nowrap;
+  border-color: #51476a;
+}
+#wMissions .tools button:disabled {
+  opacity: 0.45;
+}
+#wMissions .tools + form {
+  margin-top: 4px;
+}
+@media (max-width: 970px) {
+  #boardLink span {
+    display: none;
+  }
+}
+@media (max-width: 720px) {
+  #boardLink {
+    margin: 0;
+    gap: 2px;
+  }
+  #boardLink b {
+    position: absolute;
+    top: -1px;
+    right: -3px;
+    font-size: 9px;
+    width: 13px;
+    line-height: 13px;
+  }
+  .casePage {
+    padding: 12px;
+  }
+  .caseTabs {
+    padding: 8px;
+  }
+  #wBoard .caseTabs button {
+    font-size: 11px;
+  }
+  #wBoard .sideCard,
+  .itemTitle {
+    gap: 12px;
+    padding: 11px;
+  }
+  #wBoard .mini2 button {
+    min-height: 0;
+    padding: 1px;
+  }
+  #wBoard .panorama {
+    padding: 14px;
+    min-height: 120px;
+  }
+  #wMissions .casehead small {
+    font-size: 10px;
+    letter-spacing: 0;
+  }
+  #wMissions .casehead b {
+    font-size: 11px;
+    white-space: nowrap;
+  }
+  #wMissions .tools button {
+    padding: 6px;
+  }
+  #wMissions .mapLink {
+    font-size: 11px;
+  }
+}
+
+#wBoard .body.playing {
+  padding: 18px 22px;
+}
+#wBoard .itemTitle {
+  padding: 3px 0;
+}
+#wBoard .mini2 .aligned {
+  color: var(--mint);
+  font-weight: bold;
+  background: #203136;
+  border-radius: 6px;
+}
+#wBoard .mini button {
+  touch-action: manipulation;
+}
+#wBoard .sideCard:not(:disabled):hover {
+  transform: translateY(-2px);
+  border-color: var(--mint);
+}
+@media (max-width: 720px) {
+  #wBoard .body.playing {
+    padding: 13px;
+  }
+  #wBoard .playing h2 {
+    font-size: 17px;
+  }
+  #wBoard .playing p,
+  #wBoard .playing .brief {
+    font-size: 13px;
+  }
+  #wBoard .mini0 button {
+    font-size: 14px;
+  }
+}

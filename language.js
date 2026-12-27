@@ -213,6 +213,18 @@ function interpret(raw, chapter) {
         )
         .join("\n") || "Open Mail to start the case.",
     );
+  if (
+    /^(?:(?:open|show|show me|go to|check|view) )?(?:the |my )?(?:caseboard|case board|story map|map|mission map)$/.test(
+      q,
+    )
+  )
+    return ["board", "route"];
+  if (
+    /^(?:(?:open|show|show me|play|go to|check|view) )?(?:the )?(?:lost and found|lost found|side cases?|side quests?|bonus|bonus cases?|extra missions?|side missions?)$/.test(
+      q,
+    )
+  )
+    return ["board", "lost"];
   let explicit = raw.match(
     /^(cat|echo|send|submit|guess|answer|reply)(?:\s+([\s\S]*))?$/i,
   );
