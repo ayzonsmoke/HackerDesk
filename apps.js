@@ -78,7 +78,7 @@ function missions(b) {
   let c = chapters[data.stage];
   b.scrollTop = 0;
   b.innerHTML =
-    `<div class="route">${chapters.map((t, i) => `<span class="${i < data.stage ? "passed" : i === data.stage ? "current" : ""}">${i < data.stage ? "✓" : i + 1}</span>`).join("")}</div><small>THE IRIS FILES &nbsp; / &nbsp; ${data.stage} OF 5 COMPLETE</small><h2>${c?.[0] || "Still here"}</h2>${c ? `<p>${c[2]}</p><details><summary>Open evidence · ${c[3]}</summary><pre>${c[4]}</pre></details><form class="row"><input aria-label="Mission answer" required placeholder="Your answer" autocomplete="off"><button class="primary">Send ↵</button></form><p class="notice" role="status"></p><details><summary>Need a hint?</summary><p>${c[5]}</p></details>` : "<p>" + ending + '</p><button data-open="Profile">View achievements</button>'}` +
+    `<div class="route">${chapters.map((t, i) => `<span class="${i < data.stage ? "passed" : i === data.stage ? "current" : ""}">${i < data.stage ? "✓" : i + 1}</span>`).join("")}</div><small>THE IRIS FILES &nbsp; / &nbsp; ${data.stage} OF 5 COMPLETE</small><h2>${c?.[0] || "Still here"}</h2>${c ? `<p>${c[2]}</p><details><summary>Open evidence · ${c[3]}</summary><pre>${c[4]}</pre></details><form class="row"><input aria-label="Mission answer" required placeholder="Answer or ask for a hint" autocomplete="off"><button class="primary">Send ↵</button></form><p class="notice" role="status"></p><details><summary>Need a hint?</summary><p>${c[5]}</p></details>` : "<p>" + ending + '</p><button data-open="Profile">View achievements</button>'}` +
     chapters
       .slice(0, data.stage)
       .map((t) => '<p class="green">✓ ' + t[0] + " &nbsp; +100 XP</p>")
@@ -87,12 +87,14 @@ function missions(b) {
     b.querySelector("form").onsubmit = (e) => {
       e.preventDefault();
       if (!solve(b.querySelector("input").value))
-        b.querySelector(".notice").textContent =
-          "No match. Check the evidence and try again.";
+        b.querySelector(".notice").textContent = missionFeedback(
+          b.querySelector("input").value,
+          c,
+        );
     };
 }
 function solve(answer) {
-  if (answer.trim().toLowerCase() !== chapters[data.stage]?.[6]) return false;
+  if (!correctAnswer(answer)) return false;
   data.stage++;
   data.read = data.stage === 5;
   save();
@@ -186,7 +188,7 @@ function explorer(b) {
   }
 }
 function terminal(b) {
-  b.innerHTML = `<div id="screen"><div id="log"><div class="logo"><button title="Boo!" id="boo">${icon("Ghost")}</button>${wordmark()}</div><div class="version">HackerDesk OS v1.0.0</div><p>Welcome back, <b>operator</b>.<br>Type <button class="link" data-cmd="help">help</button> for available commands.</p><p class="ping">${icon("Mail")}<button data-open="Mail">${data.read ? "Open inbox" : "You have 1 new message."}</button></p></div><form><b>operator@hackerdesk</b><em>:~</em>$ <label><input autocomplete="off" aria-label="Terminal command" id="cmd" spellcheck="false" autocapitalize="off" placeholder=" "><i></i></label></form></div><div class="status"><span>●</span> Online <div class="space"></div>${["help", "ls", "missions", "clear"].map((s) => `<button data-cmd="${s}">${s}</button>`).join("")}</div>`;
+  b.innerHTML = `<div id="screen"><div id="log"><div class="logo"><button title="Boo!" id="boo">${icon("Ghost")}</button>${wordmark()}</div><div class="version">HackerDesk OS v1.1.0</div><p>Welcome back, <b>operator</b>.<br>Ask “what’s next?” or type <button class="link" data-cmd="help">help</button>.</p><p class="ping">${icon("Mail")}<button data-open="Mail">${data.read ? "Open inbox" : "You have 1 new message."}</button></p></div><form><b>operator@hackerdesk</b><em>:~</em>$ <label><input autocomplete="off" aria-label="Terminal command" id="cmd" spellcheck="false" autocapitalize="off" placeholder=" "><i></i></label></form></div><div class="status"><span>●</span> Online <div class="space"></div>${["help", "ls", "missions", "clear"].map((s) => `<button data-cmd="${s}">${s}</button>`).join("")}</div>`;
   let input = b.querySelector("input"),
     log = b.querySelector("#log"),
     screen = b.firstChild,
@@ -226,80 +228,100 @@ function terminal(b) {
     if (!s) return;
     history.push(s);
     pos = history.length;
-    let cmd = s.split(" ")[0].toLowerCase(),
-      arg = s.slice(cmd.length).trim(),
-      c = chapters[data.stage];
+    const c = chapters[data.stage],
+      [cmd, arg] = interpret(s, c);
     print("❯ " + s);
-    let app = available().find(
-      (id) => id.toLowerCase() === (cmd === "open" ? arg.toLowerCase() : cmd),
-    );
-    if (app) launch(app);
-    else
-      switch (cmd) {
-        case "clear":
-          log.innerHTML = "";
-          break;
-        case "help":
-          print(
-            "ls              list files\ncat <file>      read a file\nmission         show current clue\nhint            get a nudge\nsend <answer>   solve a mission\nwhoami · date · echo · clear\nOpen any app by name:\n" +
-              available().join(" · "),
-          );
-          break;
-        case "ls":
-          print(
-            files()
-              .map((f) => f.name)
-              .join("   "),
-          );
-          break;
-        case "cat":
-          print(
-            files().find((f) => f.name.toLowerCase() === arg.toLowerCase())
-              ?.text ?? "File not found. Try ls.",
-          );
-          break;
-        case "mission":
-          print(c ? c[2] + "\nTry: cat " + c[3] : ending);
-          break;
-        case "hint":
-          print(c?.[5] || ending);
-          break;
-        case "send":
-          print(
-            !c
-              ? ending
-              : solve(arg)
-                ? "Signal received! +100 XP. Type mission to continue."
-                : "No match. Try hint.",
-          );
-          break;
-        case "whoami":
-          print("operator • " + xp() + " XP • " + data.stage + "/5 missions");
-          break;
-        case "echo":
-          print(arg);
-          break;
-        case "date":
-          print(new Date().toLocaleString());
-          break;
-        case "boo":
-        case "ghost":
-          badge("Ghost whisperer");
-          print("Boo! Try midnight when the city sleeps.");
-          break;
-        case "rain":
-          rain();
-          print("Skyline weather toggled.");
-          break;
-        case "midnight":
-          data.wall = 3;
-          appearance();
-          save();
-          print("Moonlight mode enabled. Try rain.");
-          break;
-        default:
-          print("Unknown command. Try help.");
+    switch (cmd) {
+      case "say":
+        print(arg);
+        break;
+      case "open":
+        launch(arg);
+        break;
+      case "play": {
+        const body = $("#wArcade .body");
+        if (body && body.querySelector("canvas,.board")) {
+          launch("Arcade");
+          if (!body.querySelector(arg === "snake" ? "canvas" : ".board"))
+            toast("Return to Arcade to switch games.");
+        } else {
+          launch("Arcade");
+          $("#wArcade .body").playGame(arg);
+        }
+        break;
       }
+      case "clear":
+        log.innerHTML = "";
+        break;
+      case "help":
+        print(
+          "Try “open my inbox”, “show the evidence”, “play Snake” or “I think it’s …”.\n\n" +
+            "ls              list files\ncat <file>      read a file\nmission         show current clue\nhint            get a nudge\nsend <answer>   solve a mission\nwhoami · date · echo · clear\nOpen any app by name:\n" +
+            available().join(" · "),
+        );
+        break;
+      case "ls":
+        print(
+          files()
+            .map((f) => f.name)
+            .join("   "),
+        );
+        break;
+      case "cat":
+        print(readVirtualFile(arg));
+        break;
+      case "mission":
+        print(c ? c[2] + "\nTry: cat " + c[3] : ending);
+        break;
+      case "hint":
+        print(c?.[5] || ending);
+        break;
+      case "send":
+        print(
+          !c
+            ? ending
+            : solve(arg)
+              ? data.stage === chapters.length
+                ? "Signal received! +100 XP.\n" + ending
+                : "Signal received! +100 XP. Ask “what’s next?”"
+              : missionFeedback(arg, c),
+        );
+        break;
+      case "whoami":
+        print(
+          "operator • Level " +
+            (1 + Math.floor(xp() / 100)) +
+            " • " +
+            xp() +
+            " XP • " +
+            data.stage +
+            "/5 missions",
+        );
+        break;
+      case "echo":
+        print(arg);
+        break;
+      case "date":
+        print(new Date().toLocaleString());
+        break;
+      case "boo":
+      case "ghost":
+        badge("Ghost whisperer");
+        print("Boo! Try midnight when the city sleeps.");
+        break;
+      case "rain":
+        rain();
+        print("Skyline weather toggled.");
+        break;
+      case "midnight":
+        data.wall = 3;
+        appearance();
+        save();
+        print("Moonlight mode enabled. Try rain.");
+        break;
+      default:
+        print("Unknown command. Try help.");
+    }
     screen.scrollTop = screen.scrollHeight;
   }
 }

@@ -12,6 +12,12 @@ Open **Ghost Signal** in Mail, then choose **View missions**. Read the evidence 
 
 Prefer a keyboard? Type `mission`, then `ls` and `cat trains.txt`. Use `send <answer>` to reply or `hint` for a nudge. Up and down recall commands. Try clicking the ghost.
 
+## Talk to the terminal
+
+Try **“What's next?”**, **“Can you open my inbox?”**, **“Show me the evidence”**, **“I'm stuck”** or **“Let's play Snake”**. You can also type a guess directly or use a sentence like “I think the missing station is …” in either the terminal or the mission form.
+
+HackerDesk uses local rules for English requests. It recognizes common aliases and small app name typos. It checks puzzle answers more strictly, so a near miss won't finish a chapter. No chat service or API key is needed.
+
 ## Explore after midnight
 
 - Drag a title bar to move a window. Double-click to maximize, or press Escape to minimize. Click its dock icon to bring it back.

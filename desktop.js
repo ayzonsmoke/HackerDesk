@@ -244,7 +244,7 @@ function menu(id, anchor) {
             day: "numeric",
             year: "numeric",
           })
-        : `<p class="green">● Local session</p>HackerDesk v1.0<br>Saved in this browser<hr>${shortcut("Settings")}${shortcut("Profile")}<button id="hideAll">Show desktop</button>`;
+        : `<p class="green">● Local session</p>HackerDesk v1.1<br>Saved in this browser<hr>${shortcut("Settings")}${shortcut("Profile")}<button id="hideAll">Show desktop</button>`;
   p.style.left =
     Math.max(
       6,

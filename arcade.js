@@ -1,5 +1,6 @@
 let gameKey = () => {};
 function arcade(b) {
+  b.playGame = (game) => (game === "snake" ? snake() : mines());
   function home() {
     gameKey = () => {};
     b.innerHTML = `<div class="row">${icon("Arcade")}<h2>Arcade</h2></div><button class="tile">Snake · Best ${data.best}</button><button class="tile">Minesweeper · 8 × 8</button>`;
